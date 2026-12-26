@@ -686,12 +686,13 @@
     const tab = getActiveTab();
     const url = tab ? tab.url || '' : '';
     const isGurt = url.startsWith('gurt:');
+    const isHttps = url.startsWith('https:');
     const isInternal = url.startsWith('flumi:') || url.startsWith('file:') || url.startsWith('about:') || !url;
 
-    $('sec-icon-lock').style.display = isGurt ? '' : 'none';
+    $('sec-icon-lock').style.display = (isGurt || isHttps) ? '' : 'none';
     $('sec-icon-info').style.display = isInternal ? '' : 'none';
-    $('sec-icon-warn').style.display = !isGurt && !isInternal ? '' : 'none';
-    $('security-btn').title = isGurt ? 'GURT 连接安全性信息' : isInternal ? 'Flumi Plus 内部页面' : '网站连接信息';
+    $('sec-icon-warn').style.display = (!isGurt && !isHttps && !isInternal) ? '' : 'none';
+    $('security-btn').title = isGurt ? 'GURT 连接安全性信息' : isHttps ? 'HTTPS 连接安全性信息' : isInternal ? 'Flumi Plus 内部页面' : '网站连接信息';
   }
 
   function focusOmnibox() {
@@ -941,22 +942,27 @@
       const tls = info.tls || {};
       const cert = tls.peerCert || {};
 
+      const hasTlsDetail = (info.type === 'gurt' || info.type === 'https') && !!tls.protocol;
       let extraRows = '';
       if (info.type === 'gurt') {
         extraRows = `
           <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg><span>GURT 加密协议 · TLS ${escapeHtml((tls.protocol || 'TLSv1.3').replace('TLSv', ''))} · ALPN ${escapeHtml(tls.alpn || 'GURT/1.0')}</span></div>
-          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M20 4v16M4 8h16M4 16h16"/></svg><span>证书由受信任 CA 签发（${info.verified ? '已验证' : '未验证/已手动放行'}）</span></div>`;
+          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M20 4v16M4 8h16M4 16h16"/></svg><span>证书由受信任 CA 签发（${info.verified !== false ? '已验证' : '未验证/已手动放行'}）</span></div>`;
+      } else if (info.type === 'https' && hasTlsDetail) {
+        extraRows = `
+          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg><span>HTTPS 加密连接 · ${escapeHtml(tls.protocol)} · ALPN ${escapeHtml(tls.alpn || 'http/1.1')}</span></div>
+          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M20 4v16M4 8h16M4 16h16"/></svg><span>证书域名与信任链校验已通过</span></div>`;
       }
 
       bub.innerHTML = `
         <div class="sec-bub-header">${good ? lockSvg : warnSvg}<span>${escapeHtml(info.title || '连接信息')}</span></div>
         <div class="sec-bub-desc">${escapeHtml(info.description || '')}</div>
         <div class="sec-bub-rows">
-          ${info.type === 'gurt' ? `<div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>证书 ${good ? '有效' : '未通过校验'}</span></div>` : ''}
+          ${(info.type === 'gurt' || (info.type === 'https' && hasTlsDetail)) ? `<div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>证书 ${good ? '有效' : '未通过校验'}</span></div>` : ''}
           ${extraRows}
-          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>GURT DNS 模式：${escapeHtml(state.settings.dnsMode || 'local')}</span></div>
+          <div class="sec-bub-row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>${info.type === 'https' ? '连接方式：HTTPS / 标准 TLS' : 'GURT DNS 模式：' + escapeHtml(state.settings.dnsMode || 'local')}</span></div>
         </div>
-        ${info.type === 'gurt' && tls.protocol ? `
+        ${hasTlsDetail ? `
         <div class="sec-bub-detail" id="sec-cert-detail" style="display:none">
           <div class="kv">
             <span class="muted">协议版本</span><span class="mono">${escapeHtml(tls.protocol || '-')}</span>
@@ -971,7 +977,7 @@
           </div>
         </div>` : ''}
         <div class="sec-bub-footer">
-          ${info.type === 'gurt' && tls.protocol ? '<button class="ch-btn" id="sec-show-cert">证书信息</button>' : ''}
+          ${hasTlsDetail ? '<button class="ch-btn" id="sec-show-cert">证书信息</button>' : ''}
           <button class="ch-btn primary" id="sec-close">关闭</button>
         </div>`;
 

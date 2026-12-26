@@ -22,6 +22,9 @@ const { transpileGurtHtml } = require('../src/main/transpiler');
 const { buildUtilityClassCss, transformStylesheet, smartSplit } = require('../src/main/css-utils');
 const { startStandaloneServer } = require('../tools/standalone-server');
 const { runLuaTests } = require('./lua-runtime.test');
+const {
+  testSiteCertAndDns, testGurtSiteServer, testHttpsSiteService, testDualStandaloneServer
+} = require('./site.test');
 
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
@@ -36,6 +39,25 @@ async function listenEphemeral(server, host = '127.0.0.1') {
 // ---------------------------------------------------------------------------
 test('Lua 5.3 (Fengari) 运行时与 gurt.* API 单元测试 (30 项断言)', async () => {
   await runLuaTests(assert);
+});
+
+// ---------------------------------------------------------------------------
+// Official website (gurt://flumiplus.com & https://flumiplus.com)
+// ---------------------------------------------------------------------------
+test('官网 TLS 证书（SAN/CA 签发/私钥配对）与本地 DNS、书签、搜索种子', async () => {
+  await testSiteCertAndDns(assert);
+});
+
+test('官网 GURT 端到端（SNI 选证书、TLS 1.3、转译与 Lua 语法、静态资源、虚拟主机隔离）', async () => {
+  await testGurtSiteServer(assert);
+});
+
+test('官网 HTTPS 端到端（TLS 1.3 严格校验，错误域名/不信任 CA/TLS1.2 负向拒绝测试）', async () => {
+  await testHttpsSiteService(assert);
+});
+
+test('官网独立双协议服务器（GURT + HTTPS 同时监听与 POST 回显）', async () => {
+  await testDualStandaloneServer(assert);
 });
 
 // ---------------------------------------------------------------------------

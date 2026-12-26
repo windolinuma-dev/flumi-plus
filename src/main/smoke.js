@@ -58,10 +58,10 @@ async function runSmoke({ app, BrowserWindow, state }) {
   const hardTimer = setTimeout(() => {
     if (finished) return;
     finished = true;
-    steps.push({ name: '硬超时兜底', ok: false, error: 'Smoke test exceeded 240s hard limit' });
+    steps.push({ name: '硬超时兜底', ok: false, error: 'Smoke test exceeded 320s hard limit' });
     writeResult(false, 'hard timeout');
     app.exit(3);
-  }, 240000);
+  }, 320000);
   if (hardTimer.unref) hardTimer.unref();
 
   // Collect console errors & navigation events from shell and guest renderers
@@ -492,6 +492,261 @@ async function runSmoke({ app, BrowserWindow, state }) {
       await shellEval(`window.chromeApi.invoke('settings:update', { theme: 'system' })`);
       return { darkCheck, lightOmnibox, customPortInfo, refusedUrl };
     });
+
+    // 8. Official site over GURT protocol: gurt://flumiplus.com
+    await step('官网 GURT 版（gurt://flumiplus.com · Lua 5.3 + 原子 CSS + TLS 1.3 严格验证）', async () => {
+      const siteErrStart = consoleErrors.length;
+      await shellEval(`window.chromeApi.invoke('settings:update', { theme: 'dark' })`);
+      await shellEval(`window.__flumiShell.navigateActiveTab('gurt://flumiplus.com')`);
+
+      const gurtWc = await waitFor('gurt://flumiplus.com 首页加载且 Lua 执行完成', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('gurt://flumiplus.com')) return null;
+        const ok = await guestEval(g, `(() => {
+          const b = document.getElementById('lua-badge');
+          return !!(b && b.textContent.includes('LUA_OK') && document.title.includes('Flumi Plus'));
+        })()`);
+        return ok ? g : null;
+      }, 35000, 300);
+
+      const layoutInfo = await guestEval(gurtWc, `(() => {
+        const hero = document.querySelector('.fp-hero');
+        const h1 = document.querySelector('.fp-h1');
+        return {
+          href: location.href,
+          title: document.title,
+          badge: document.getElementById('lua-badge').textContent,
+          visits: document.getElementById('visit-count').textContent,
+          heroRadius: hero ? getComputedStyle(hero).borderTopLeftRadius : '',
+          h1Size: h1 ? getComputedStyle(h1).fontSize : '',
+          hasScriptType: !!document.querySelector('script[type="gurt-lua"]')
+        };
+      })()`);
+      if (!layoutInfo.href.startsWith('gurt://flumiplus.com')) throw new Error('GURT 页面 href 异常: ' + layoutInfo.href);
+      if (layoutInfo.href.includes(':4878') || /:\d+/.test(new URL(layoutInfo.href).host)) throw new Error('地址栏泄漏内部端口号: ' + layoutInfo.href);
+      if (layoutInfo.heroRadius !== '24px') throw new Error('GURT 自定义 CSS 未生效，heroRadius=' + layoutInfo.heroRadius);
+      if (!layoutInfo.hasScriptType) throw new Error('Lua script[type=gurt-lua] 标签缺失');
+
+      const omniVal = await shellEval(`document.getElementById('omnibox').value`);
+      if (omniVal !== 'gurt://flumiplus.com') throw new Error('地址栏应保持干净的 gurt://flumiplus.com，实际: ' + omniVal);
+
+      // Subresource images over GURT must load
+      await waitFor('GURT 页面内截图资源加载完成', () => guestEval(gurtWc, `(() => {
+        const imgs = Array.from(document.querySelectorAll('.fp-shot-img'));
+        return imgs.length >= 6 && imgs.slice(0, 3).every(i => i.complete && i.naturalWidth > 0);
+      })()`), 15000, 300);
+
+      // Lua handshake simulator click
+      const hsRes = await guestEval(gurtWc, `(() => {
+        document.getElementById('btn-hs-run').click();
+        const st = document.getElementById('hs-status').textContent;
+        const row1 = document.querySelector('[data-step="1"]');
+        const label1 = document.getElementById('step-state-1');
+        return { st, rowBg: row1 ? getComputedStyle(row1).backgroundColor : '', label1: label1 ? label1.textContent : '' };
+      })()`);
+      if (!hsRes.st.includes('握手完成')) throw new Error('Lua 握手模拟按钮未生效: ' + hsRes.st);
+      if (hsRes.rowBg !== 'rgb(236, 253, 245)') throw new Error('Lua setAttribute(style) 未生效: ' + hsRes.rowBg);
+      if (!hsRes.label1.includes('已完成')) throw new Error('Lua 未更新步骤状态文字: ' + hsRes.label1);
+
+      // Lua fetch('/api/time') coroutine
+      await guestEval(gurtWc, `document.getElementById('btn-api-time').click()`);
+      await waitFor('Lua fetch /api/time 返回 JSON', () => guestEval(gurtWc, `(() => {
+        const t = document.getElementById('gurt-api-out').textContent;
+        return t.includes('timestamp') && t.includes('GURT');
+      })()`), 15000, 250);
+
+      // Lua fetch POST /api/echo
+      await guestEval(gurtWc, `document.getElementById('btn-api-echo').click()`);
+      await waitFor('Lua fetch POST /api/echo 回显', () => guestEval(gurtWc, `(() => {
+        return document.getElementById('gurt-api-out').textContent.includes('POST over GURT');
+      })()`), 15000, 250);
+
+      await guestEval(gurtWc, `document.getElementById('gurt-api-out').textContent`);
+
+      // Shell lock icon + security info IPC
+      const secState = await shellEval(`({
+        lock: getComputedStyle(document.getElementById('sec-icon-lock')).display !== 'none',
+        warn: getComputedStyle(document.getElementById('sec-icon-warn')).display === 'none'
+      })`);
+      if (!secState.lock || !secState.warn) throw new Error('GURT 官网地址栏锁图标状态错误: ' + JSON.stringify(secState));
+
+      const secInfo = await shellEval(`window.chromeApi.invoke('tab:securityInfo', { url: 'gurt://flumiplus.com/' })`);
+      if (!secInfo || secInfo.type !== 'gurt' || !secInfo.secure || !secInfo.tls || secInfo.tls.protocol !== 'TLSv1.3' || secInfo.tls.alpn !== 'GURT/1.0') {
+        throw new Error('GURT tab:securityInfo 校验失败: ' + JSON.stringify(secInfo));
+      }
+
+      // Scroll to interactive cards and capture
+      await guestEval(gurtWc, `document.getElementById('btn-hs-run').scrollIntoView({ block: 'center' })`);
+      await sleep(300);
+      await guestEval(gurtWc, `document.getElementById('btn-api-time').click()`);
+      await waitFor('重新渲染 API 时间结果', () => guestEval(gurtWc, `document.getElementById('gurt-api-out').textContent.includes('timestamp')`), 10000, 200);
+      await screenshot('16b-site-gurt-lua-interactive');
+
+      await guestEval(gurtWc, `window.scrollTo(0, 0)`);
+      await sleep(300);
+      await screenshot('16-site-gurt-home');
+
+      // Subpage navigation via real link click
+      await guestEval(gurtWc, `document.querySelector('.fp-hero .fp-btn-primary').click()`).catch(() => null);
+      await waitFor('GURT /download 子页面加载', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('gurt://flumiplus.com/download')) return false;
+        return guestEval(g, `document.body && document.body.innerText.includes('Flumi-Plus-') && document.body.innerText.includes('-win-x64.exe') && document.body.innerText.includes('AppImage')`);
+      }, 20000, 300);
+      await sleep(400);
+      await screenshot('16c-site-gurt-download');
+
+      const newErrs = consoleErrors.slice(siteErrStart);
+      if (newErrs.length) throw new Error('GURT 官网产生控制台错误: ' + JSON.stringify(newErrs.slice(0, 3)));
+      return { omniVal, layoutInfo, hsRes, tls: { protocol: secInfo.tls.protocol, alpn: secInfo.tls.alpn, cipher: secInfo.tls.cipher } };
+    });
+
+    // 9. Official site over HTTPS: https://flumiplus.com + bidirectional cross-protocol switching
+    await step('官网 HTTPS 版与双协议互跳（https://flumiplus.com · TLS 严格验证 · 安全气泡）', async () => {
+      const siteErrStart = consoleErrors.length;
+      await shellEval(`window.__flumiShell.navigateActiveTab('https://flumiplus.com')`);
+
+      const httpsWc = await waitFor('https://flumiplus.com 加载且 site.js 执行', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('https://flumiplus.com')) return null;
+        const ok = await guestEval(g, `document.documentElement.dataset.siteJs === 'ok' && document.title.includes('Flumi Plus')`);
+        return ok ? g : null;
+      }, 30000, 300);
+
+      const pageInfo = await guestEval(httpsWc, `(() => ({
+        href: location.href,
+        host: location.host,
+        bg: getComputedStyle(document.body).backgroundColor
+      }))()`);
+      if (!pageInfo.href.startsWith('https://flumiplus.com')) throw new Error('HTTPS 页 URL 被改写为: ' + pageInfo.href);
+      if (pageInfo.host !== 'flumiplus.com') throw new Error('HTTPS host 不应包含端口，实际: ' + pageInfo.host);
+      if (pageInfo.bg !== 'rgb(7, 11, 22)') throw new Error('HTTPS site.css 未生效，body 背景色为: ' + pageInfo.bg);
+
+      // Subresources (images) over HTTPS bridge
+      await waitFor('HTTPS 图片资源通过 TLS 加载完成', () => guestEval(httpsWc, `(() => {
+        const img = document.getElementById('mock-shot');
+        return img && img.complete && img.naturalWidth > 0;
+      })()`), 15000, 300);
+
+      // Live /api/connection fetched by site.js over HTTPS
+      await waitFor('HTTPS /api/connection 填充真实 TLS 信息', () => guestEval(httpsWc, `(() => {
+        const c = document.getElementById('conn-cipher');
+        const v = document.getElementById('conn-tls-ver');
+        return c && v && !c.textContent.includes('加载中') && c.textContent.trim().length > 5 && v.textContent.includes('TLS 1.3');
+      })()`), 15000, 250);
+      const liveTls = await guestEval(httpsWc, `({
+        ver: document.getElementById('conn-tls-ver').textContent,
+        cipher: document.getElementById('conn-cipher').textContent,
+        alpn: document.getElementById('conn-alpn').textContent
+      })`);
+
+      // OS tabs switching
+      const osSwitch = await guestEval(httpsWc, `(() => {
+        document.querySelector('.os-tab[data-os="mac"]').click();
+        const macActive = document.querySelector('[data-os-panel="mac"]').classList.contains('active');
+        const winInactive = !document.querySelector('[data-os-panel="windows"]').classList.contains('active');
+        const heroMac = document.getElementById('hero-download-btn').getAttribute('href').includes('mac-arm64.dmg');
+        document.querySelector('.os-tab[data-os="linux"]').click();
+        const linuxActive = document.querySelector('[data-os-panel="linux"]').classList.contains('active');
+        document.querySelector('.os-tab[data-os="windows"]').click();
+        const winBack = document.querySelector('[data-os-panel="windows"]').classList.contains('active');
+        return { macActive, winInactive, heroMac, linuxActive, winBack };
+      })()`);
+      if (!osSwitch.macActive || !osSwitch.winInactive || !osSwitch.heroMac || !osSwitch.linuxActive || !osSwitch.winBack) {
+        throw new Error('平台下载选项卡切换异常: ' + JSON.stringify(osSwitch));
+      }
+
+      // Preview switcher
+      const previewSw = await guestEval(httpsWc, `(() => {
+        document.querySelector('.preview-chip[data-preview="lua"]').click();
+        const t1 = document.getElementById('mock-tab-title').textContent;
+        const s1 = document.getElementById('mock-shot').getAttribute('src');
+        const u1 = document.getElementById('mock-omni-text').textContent;
+        document.querySelector('.preview-chip[data-preview="newtab"]').click();
+        return { t1, s1, u1 };
+      })()`);
+      if (previewSw.t1 !== 'Lua 实验室' || !previewSw.s1.endsWith('/screenshots/lua-lab.png')) throw new Error('预览切换器异常: ' + JSON.stringify(previewSw));
+
+      // Live fetch button
+      await guestEval(httpsWc, `document.getElementById('btn-live-api').click()`);
+      await waitFor('HTTPS fetch /api/time 成功', () => guestEval(httpsWc, `(() => {
+        const t = document.getElementById('live-api-out').textContent;
+        return t.includes('HTTPS 200 OK') && t.includes('timestamp');
+      })()`), 15000, 250);
+
+      // Security icon + IPC
+      const secState = await shellEval(`({
+        lock: getComputedStyle(document.getElementById('sec-icon-lock')).display !== 'none',
+        warn: getComputedStyle(document.getElementById('sec-icon-warn')).display === 'none'
+      })`);
+      if (!secState.lock || !secState.warn) throw new Error('HTTPS 官网地址栏锁图标状态错误: ' + JSON.stringify(secState));
+
+      const secInfo = await shellEval(`window.chromeApi.invoke('tab:securityInfo', { url: 'https://flumiplus.com/' })`);
+      if (!secInfo || secInfo.type !== 'https' || !secInfo.secure || !secInfo.tls || secInfo.tls.protocol !== 'TLSv1.3' || !secInfo.tls.peerCert) {
+        throw new Error('HTTPS tab:securityInfo 缺少严格 TLS 详情: ' + JSON.stringify(secInfo));
+      }
+
+      // Security bubble UI
+      await shellEval(`document.getElementById('security-btn').click()`);
+      await waitFor('HTTPS 安全气泡弹出', () => shellEval(`(() => {
+        const b = document.getElementById('security-bubble');
+        return b && b.style.display === 'block' && b.textContent.includes('HTTPS');
+      })()`), 10000, 200);
+      await screenshot('17-site-https-security');
+      await shellEval(`(() => { const b = document.getElementById('sec-show-cert'); if (b) b.click(); })()`);
+      await sleep(250);
+      await screenshot('17d-site-https-security-cert');
+      await shellEval(`document.getElementById('sec-close').click()`);
+      const bubClosed = await shellEval(`document.getElementById('security-bubble').style.display === 'none'`);
+      if (!bubClosed) throw new Error('安全气泡关闭按钮未生效');
+
+      // Scroll to live connection panel for a screenshot, then back to top
+      await guestEval(httpsWc, `document.getElementById('conn-tls-live').scrollIntoView({ block: 'center' })`);
+      await sleep(300);
+      await screenshot('17b-site-https-live-tls');
+      await guestEval(httpsWc, `window.scrollTo(0, 0)`);
+      await sleep(300);
+      await screenshot('18-site-https-home');
+
+      // Cross-protocol jump 1: click "通过 gurt:// 打开本站" button on HTTPS page
+      await guestEval(httpsWc, `document.querySelector('.hero-actions a[data-gurt-switch]').click()`).catch(() => null);
+      await waitFor('HTTPS 页面点击跳转到 gurt://flumiplus.com', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('gurt://flumiplus.com')) return false;
+        return guestEval(g, `(() => { const b = document.getElementById('lua-badge'); return !!(b && b.textContent.includes('LUA_OK')); })()`);
+      }, 30000, 300);
+      const omniAfterGurt = await shellEval(`document.getElementById('omnibox').value`);
+      if (!omniAfterGurt.startsWith('gurt://flumiplus.com')) throw new Error('跨协议跳转后地址栏未更新为 gurt: ' + omniAfterGurt);
+
+      // Cross-protocol jump 2: click proto pill on GURT page to go back to https://flumiplus.com
+      const gBack = await activeGuestWc();
+      await guestEval(gBack, `document.querySelector('.proto-switch a[href^="https://flumiplus.com"]').click()`).catch(() => null);
+      await waitFor('GURT 页面点击切换回 https://flumiplus.com', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('https://flumiplus.com')) return false;
+        return guestEval(g, `document.documentElement.dataset.siteJs === 'ok'`);
+      }, 30000, 300);
+
+      // Relative link navigation on HTTPS page -> /download
+      const hAgain = await activeGuestWc();
+      await guestEval(hAgain, `document.querySelector('.nav-links a[href="/download"]').click()`).catch(() => null);
+      await waitFor('HTTPS 站内跳转 /download', async () => {
+        const g = await activeGuestWc();
+        if (!g || !(g.getURL() || '').startsWith('https://flumiplus.com/download')) return false;
+        return guestEval(g, `!!document.querySelector('.os-tabs') && document.title.includes('下载')`);
+      }, 20000, 300);
+      await sleep(500);
+      await screenshot('19-site-https-download');
+
+      const newErrs = consoleErrors.slice(siteErrStart);
+      if (newErrs.length) throw new Error('HTTPS 官网或跨协议切换产生控制台错误: ' + JSON.stringify(newErrs.slice(0, 3)));
+
+      return {
+        pageInfo, liveTls, osSwitch,
+        httpsTls: { protocol: secInfo.tls.protocol, cipher: secInfo.tls.cipher, san: secInfo.tls.peerCert.subjectAltName },
+        omniAfterGurt
+      };
+    });
   } catch (fatal) {
     steps.push({ name: '未捕获的冒烟测试异常', ok: false, error: fatal.stack || String(fatal) });
   }
@@ -502,6 +757,7 @@ async function runSmoke({ app, BrowserWindow, state }) {
   try { if (state.dnsResolver) state.dnsResolver.closeAll(); } catch (_) {}
   try { if (state.localDevServer) await state.localDevServer.stop(); } catch (_) {}
   try { if (state.localDnsServer) await state.localDnsServer.close(); } catch (_) {}
+  try { if (state.siteService) await state.siteService.close(); } catch (_) {}
 
   finished = true;
   clearTimeout(hardTimer);

@@ -1,7 +1,7 @@
 {
   "name": "flumi-plus",
   "productName": "Flumi Plus",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Flumi GURT:// wayfinder (browser) with Chrome UI, built on Chromium/Electron for Windows, macOS and Linux",
   "main": "src/main/main.js",
   "author": {
@@ -17,6 +17,7 @@
     "test": "node test/run-tests.js",
     "smoke": "node scripts/run-smoke.js",
     "server": "node tools/standalone-server.js",
+    "site": "node tools/flumiplus-site-server.js",
     "build:dir": "electron-builder --dir",
     "dist:win": "electron-builder --win --x64",
     "dist:mac": "electron-builder --mac --x64 --arm64",

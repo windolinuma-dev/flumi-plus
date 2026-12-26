@@ -8,26 +8,107 @@ Flumi Plus 是一款基于 **Electron 37 (Chromium 138)** 的桌面浏览器，�
 
 ## 立即下载（Windows / macOS / Linux 官方构建）
 
-仓库地址：**https://github.com/windolinuma-dev/flumi-plus**（Private 私有仓库，需已登录且有权限的 GitHub 账号下载）
+仓库地址：**https://github.com/windolinuma-dev/flumi-plus**（Public 公开仓库，无需登录即可下载）
 
-Release 页面：**https://github.com/windolinuma-dev/flumi-plus/releases/tag/v1.0.0**
+最新 Release 页面：**https://github.com/windolinuma-dev/flumi-plus/releases/latest**（`v1.0.1` 固定链接：https://github.com/windolinuma-dev/flumi-plus/releases/tag/v1.0.1 ）
 
-`v1.0.0` 全部由 **GitHub Actions 在 Windows / macOS / Linux 原生 Runner 上构建**，发布前已通过三平台单元测试与 Windows 真实 GUI 冒烟测试（7/7 通过）。
+`v1.0.1` 起云端安装包已内置 `gurt://flumiplus.com` 与 `https://flumiplus.com` 双协议官方网站。所有安装包均由 **GitHub Actions 在 Windows / macOS / Linux 原生 Runner 上构建**，构建前须先通过三平台 20/20 单元测试，并附带 Windows 真实 GUI 冒烟测试（9/9 通过）。（早期 `v1.0.0` 安装包不含官网功能。）
 
-| 平台 | 安装包 / 压缩包（点击直接下载） | 大小 | 说明 |
+| 平台 | 安装包 / 压缩包（点击直接下载） | 大小（约） | 说明 |
 | --- | --- | --- | --- |
-| **Windows x64** | [Flumi-Plus-1.0.0-win-x64.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-win-x64.exe) | 83.64 MiB | NSIS 安装程序（推荐，可选安装目录、自动建快捷方式） |
-| **Windows x64** | [Flumi-Plus-1.0.0-win-x64-portable.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-win-x64-portable.exe) | 83.44 MiB | 便携版，双击即运行，不写注册表 |
-| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.0-mac-arm64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-arm64.dmg) | 104.52 MiB | DMG 镜像（拖入 Applications） |
-| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.0-mac-arm64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-arm64.zip) | 100.96 MiB | ZIP 压缩包 |
-| **macOS Intel** | [Flumi-Plus-1.0.0-mac-x64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-x64.dmg) | 109.33 MiB | DMG 镜像（Intel 芯片 Mac） |
-| **macOS Intel** | [Flumi-Plus-1.0.0-mac-x64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-x64.zip) | 105.79 MiB | ZIP 压缩包 |
-| **Linux x64** | [Flumi-Plus-1.0.0-linux-x86_64.AppImage](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-x86_64.AppImage) | 111.62 MiB | AppImage（`chmod +x` 后直接运行） |
-| **Linux Debian / Ubuntu** | [Flumi-Plus-1.0.0-linux-amd64.deb](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-amd64.deb) | 77.04 MiB | Debian 包（`sudo dpkg -i` 或 `apt install ./...`） |
-| **Linux x64** | [Flumi-Plus-1.0.0-linux-x64.tar.gz](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-x64.tar.gz) | 105.72 MiB | 免安装 tar.gz（保留 Unix 可执行权限） |
+| **Windows x64** | [Flumi-Plus-1.0.1-win-x64.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64.exe) | ~86 MiB | NSIS 安装程序（推荐，可选安装目录、自动建快捷方式） |
+| **Windows x64** | [Flumi-Plus-1.0.1-win-x64-portable.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64-portable.exe) | ~86 MiB | 便携版，双击即运行，不写注册表 |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.dmg) | ~105 MiB | DMG 镜像（拖入 Applications） |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.zip) | ~101 MiB | ZIP 压缩包 |
+| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.dmg) | ~109 MiB | DMG 镜像（Intel 芯片 Mac） |
+| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.zip) | ~106 MiB | ZIP 压缩包 |
+| **Linux x64** | [Flumi-Plus-1.0.1-linux-x86_64.AppImage](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x86_64.AppImage) | ~112 MiB | AppImage（`chmod +x` 后直接运行） |
+| **Linux Debian / Ubuntu** | [Flumi-Plus-1.0.1-linux-amd64.deb](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-amd64.deb) | ~77 MiB | Debian 包（`sudo dpkg -i` 或 `apt install ./...`） |
+| **Linux x64** | [Flumi-Plus-1.0.1-linux-x64.tar.gz](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x64.tar.gz) | ~106 MiB | 免安装 tar.gz（保留 Unix 可执行权限） |
 
 > **macOS 首次打开提示**：安装包未做 Apple 开发者签名/公证，首次请 **右键 → 打开**，或执行：
 > `xattr -dr com.apple.quarantine "/Applications/Flumi Plus.app"`
+
+---
+
+## 官方网站（`gurt://flumiplus.com` 与 `https://flumiplus.com`）
+
+Flumi Plus 官方站点已内置到浏览器中，**同一个网站同时支持 GURT 加密协议与标准 HTTPS 两种入口**：
+
+- 在 Flumi Plus 地址栏直接输入 **`gurt://flumiplus.com`** 或 **`https://flumiplus.com`** 即可打开（同时支持 `www.flumiplus.com` 与 `*.flumiplus.com` 子域名、`/download`、`/docs`、`/status` 等路径）。
+- **地址栏干净无端口**（不会显示 `:18443` 等端口号）、左侧显示锁形图标（点击查看 TLS 1.3 与证书详情）。
+- **无需管理员权限、无需修改系统 hosts、无需占用 443 端口**；书签栏“Flumi Plus”文件夹、新标签页快捷方式与内置搜索种子均已加入官网入口。
+
+### 两种协议，两种原生体验
+
+| | `gurt://flumiplus.com`（GURT 版） | `https://flumiplus.com`（HTTPS 版） |
+| --- | --- | --- |
+| 页面编写 | GURT HTML + 原子 CSS（`style`/`class` 工具类） | 现代 HTML + CSS 变量 + 原生 JavaScript |
+| 脚本运行时 | **Fengari Lua 5.3**（`<script>` 由沙箱 Lua VM 执行） | 浏览器原生 JavaScript（`site.js`） |
+| 交互亮点 | 三段式握手模拟器、协程 `fetch('/api/time')`、Lua `Crumbs` 计数器持久化、Lua 版下载列表 | 自动识别系统推荐安装包、选项卡切换、截图灯箱、`fetch` 延迟实测、复制命令按钮 |
+| 协议互跳 | 右上角胶囊按钮一键跳转到 `https://flumiplus.com` 对应页面 | 右上角胶囊按钮一键跳转到 `gurt://flumiplus.com` 对应页面 |
+
+两个协议共用同一套后端路由与 API（`/api/time`、`/api/status`、`/api/echo`、`/api/download-info`、`/api/search` 等）与静态资源（Logo、界面截图、CSS/JS），在网站内点击导航或下载页链接即可测试双协议页面内跳转。
+
+| GURT 版首页（原子 CSS） | GURT 版 Lua 交互（协程 fetch / Crumbs） |
+| --- | --- |
+| ![GURT 官网首页](docs/screenshots/site-gurt-home.png) | ![GURT 官网 Lua 交互](docs/screenshots/site-gurt-lua.png) |
+
+| HTTPS 版首页（TLS 1.3 锁图标） | HTTPS 安全气泡与证书详情 |
+| --- | --- |
+| ![HTTPS 官网首页](docs/screenshots/site-https-home.png) | ![HTTPS 证书详情](docs/screenshots/site-https-security.png) |
+
+### 实现原理（真实加密，非伪造地址栏）
+
+1. **GURT 入口**：内置 GURT DNS 解析记录将 `flumiplus.com` 与 `*.flumiplus.com` 指向 `127.0.0.1`，并映射到本地 GURT 服务器实际监听端口（默认 4878，若被 Windows 保留端口段占用则自动回退，客户端透明连接实际端口）。本地 GURT 服务器通过 **SNI 回调**识别 `flumiplus.com`，返回 SAN 包含 `flumiplus.com, *.flumiplus.com` 的专用证书（由内置 `FlumiPlus Local Dev CA` 签发），原有 `lua.web`、`search.web` 等虚拟主机与证书不受影响。
+2. **HTTPS 入口**：`LocalSiteService`（`src/main/site/service.js`）在本机回环地址启动真实 **TLS 1.3 HTTPS 服务器**（证书同上）。主进程通过 `session.protocol.handle('https', ...)` **只拦截 `flumiplus.com` 及其子域名**的请求，使用 Node `https.request` 连接该回环服务器，开启 `rejectUnauthorized: true`、传入 Dev CA 根证书并设置 `servername` 进行**严格的证书链与 SAN 域名校验**，把响应交回 Chromium 渲染；安全气泡展示的是这次真实握手的 TLS 版本、Cipher、证书指纹与有效期。
+3. **其余网站完全透传**：除 `flumiplus.com` 以外的所有 `https://` 请求均原样转交 Electron 原生 `net.fetch`（`bypassCustomProtocolHandlers: true`）走 Chromium 网络栈，证书校验行为与普通 Chrome 完全一致。
+
+### 不打开浏览器，独立运行网站服务器
+
+项目附带独立 CLI（`tools/flumiplus-site-server.js`，已加入 `npm run site`），可在纯 Node.js 环境同时启动 GURT 与 HTTPS 两个服务：
+
+```bash
+# 默认监听 127.0.0.1：GURT 4878（被占用自动顺延）+ HTTPS 18443，使用内置开发证书
+npm run site
+
+# 指定监听地址与端口
+node tools/flumiplus-site-server.js --bind 127.0.0.1 --gurt-port 4878 --https-port 18443
+```
+
+用 `curl` 验证独立 HTTPS 服务（显式指定 CA 与端口解析）：
+
+```bash
+curl --cacert assets/dev-certs/dev-ca.crt \
+  "https://flumiplus.com:18443/api/time" \
+  --resolve flumiplus.com:18443:127.0.0.1
+```
+
+> 注意：浏览器内置访问 `https://flumiplus.com` 不依赖此脚本，也不需要显式端口；此脚本用于外部托管、联调与公网部署。
+
+### 部署到公网，让 Chrome / Safari / 所有设备都能访问
+
+**当前公网域名现状（诚实说明）**：截至本次构建（2026-12-26），公网域名 **`flumiplus.com` 尚未被注册**（Verisign RDAP 查询返回 404，无 DNS 记录）。因此在 Flumi Plus 内两个地址开箱即用，但要让全世界任意浏览器通过公网打开 `https://flumiplus.com`，需要先自行注册域名并准备一台公网服务器：
+
+1. **注册域名**：在 Cloudflare / Namecheap / 阿里云 / 腾讯云等域名商购买注册 `flumiplus.com`。
+2. **配置 DNS 与防火墙**：在域名 DNS 管理中添加两条 `A` 记录——主机记录 `@` 和 `www`，值都填你的云服务器公网 IP。在云服务器安全组与系统防火墙中放行 TCP `80`（申请证书用）、`443`（HTTPS）与 `4878`（GURT）。
+3. **准备运行环境与证书**：在服务器（以 Ubuntu/Debian 为例）安装 **Node.js 22+**，拉取本项目代码并执行 `npm ci --omit=dev`（官网独立服务器核心仅依赖 Node 内置模块与项目内 GURT 模块；完整 `npm ci` 亦可）。然后使用 Certbot 申请免费 Let's Encrypt 证书：
+   ```bash
+   sudo apt update && sudo apt install -y certbot
+   sudo certbot certonly --standalone -d flumiplus.com -d www.flumiplus.com
+   ```
+4. **启动双协议公网服务**（`--bind 0.0.0.0` 对公网开放，`--https-port 443` 让标准浏览器免端口访问，传入正式 CA 证书后 GURT 与 HTTPS 共用该证书）：
+   ```bash
+   sudo node tools/flumiplus-site-server.js \
+     --bind 0.0.0.0 --gurt-port 4878 --https-port 443 \
+     --cert /etc/letsencrypt/live/flumiplus.com/fullchain.pem \
+     --key /etc/letsencrypt/live/flumiplus.com/privkey.pem
+   ```
+   如需后台常驻，可将该命令配置为 `systemd` 服务，并用 `certbot renew` + 重启钩子自动续期。
+5. **GURT 公网域名解析说明**：GURT 协议不使用传统 UDP DNS，而是查询 GURT 加密 DNS（公共服务器默认为 `135.125.163.131:4878`）。
+   - 要让外网用户直接输入 `gurt://flumiplus.com` 找到你的服务器，需要向 **GURT 公共 DNS 运营方提交域名收录**，或在 Flumi Plus 设置的 GURT DNS 中填写你自己的 GURT DNS 服务。
+   - 临时/小范围使用时，每位用户可在 Flumi Plus 的 **`flumi://dns`** 页面添加一条自定义 A 记录：`flumiplus.com → 你的服务器公网 IP`。
+   - 由于客户端始终按目标主机名 `flumiplus.com` 做 SNI 与证书 SAN 校验，使用 Let's Encrypt 正式证书即可通过严格证书验证；若客户端开启了“自定义 CA”，也兼容原有信任逻辑。
 
 ---
 
@@ -148,8 +229,9 @@ npm install
 ```bash
 npm start           # 启动 Flumi Plus 浏览器
 npm run dev         # 带详细控制台日志启动
-npm test            # 后端与协议/转译/Lua/存储单元测试（Node，无 GUI，当前 16/16 通过）
-npm run smoke       # 真实 Chrome 外壳 + webview 端到端 GUI 冒烟测试（7 大步，自动截图与 JSON 报告）
+npm test            # 后端与协议/转译/Lua/存储/官网双协议与TLS安全单元测试（Node，无 GUI，当前 20/20 通过）
+npm run site        # 不打开浏览器，独立启动官网双协议服务器（GURT + HTTPS）
+npm run smoke       # 真实 Chrome 外壳 + webview 端到端 GUI 冒烟测试（9 大步，含官网双协议，自动截图与 JSON 报告）
 ```
 
 `npm run smoke` 也可以直接针对**打包后的可执行文件**运行（验证 asar 内模块、解包 preload 与内置证书完整性）：
@@ -302,11 +384,11 @@ Flumi Plus 的 `GurtServer` / `GurtDnsServer` 已对此做了内建容错：
 | Linux x64 | `npm run dist:linux`（**建议在 Linux 上执行**） | `AppImage`、`deb`、`tar.gz` 与 `release/linux-unpacked/` |
 
 ### 本仓库已在 Windows 本机实际生成并验证的产物
-- `release/Flumi-Plus-1.0.0-win-x64.exe` — Windows x64 NSIS 图形安装程序（支持自定义安装目录、桌面/开始菜单快捷方式）
-- `release/Flumi-Plus-1.0.0-win-x64-portable.exe` — Windows x64 单文件免安装便携版（双击即用）
-- `release/win-unpacked/Flumi Plus.exe` — Windows 免安装目录版（**已实测通过 7/7 完整 GUI 冒烟测试**）
-- `release/Flumi-Plus-1.0.0-linux-x64.tar.gz` — Linux x64 免安装压缩包（含完整 Chromium/Electron 运行时、`app.asar` 与解包资源）
-- `release/linux-unpacked/` — Linux 解包目录
+- `release/Flumi-Plus-1.0.0-win-x64.exe` — Windows x64 NSIS 图形安装程序（支持自定义安装目录、桌面/开始菜单快捷方式，**已含双协议官网**）
+- `release/Flumi-Plus-1.0.0-win-x64-portable.exe` — Windows x64 单文件免安装便携版（双击即用，**已含双协议官网**）
+- `release/site-build/win-unpacked/Flumi Plus.exe` — 含官网的 Windows 免安装目录版（**已实测通过 9/9 完整 GUI 冒烟测试，0 控制台错误**；因旧 `release/win-unpacked/` 被正在运行的浏览器窗口占用未覆盖，另存于此目录，关闭旧窗口后也可重新执行 `npm run dist:win` 刷新）
+- `release/SHA256SUMS.txt` — 已同步更新为最新 Windows 安装包与便携版的 SHA-256 校验值
+- `release/Flumi-Plus-1.0.0-linux-x64.tar.gz` 与 `release/linux-unpacked/` — 早期本地构建的 Linux x64 压缩包与解包目录（**尚未包含官网功能**；最新代码在 Linux 上执行 `npm run dist:linux` 或推送 tag 由 CI 构建即可获得含官网的包）
 
 **Linux 跨平台打包说明（诚实说明）**：
 - AppImage 的 `mksquashfs` 与 `deb` 的 `fpm` 打包工具在 **Windows 本机无法执行**（分别是 Linux ELF 二进制与 Ruby 依赖），所以在 Windows 上直接打 `AppImage` 或 `deb` 会失败；这是 electron-builder 的原生平台限制。
@@ -376,8 +458,15 @@ Flumi Plus+/
 │   │   ├── transpiler.js         # GURT HTML -> Chromium HTML 转译器
 │   │   ├── css-utils.js          # 原子类编译器（含内联 style 原生 CSS/token 混用解析）
 │   │   ├── internal-pages.js     # 新标签页、设置、DNS 控制台、历史、书签、下载、GURT 错误页
-│   │   ├── dev-site.js           # 8 个内置 GURT 演示域名站点内容
-│   │   ├── smoke.js              # 真实 GUI 端到端冒烟测试驱动与截图
+│   │   ├── dev-site.js           # 内置 GURT 演示域名站点内容与官网 SNI 挂载
+│   │   ├── smoke.js              # 真实 GUI 端到端冒烟测试驱动与截图（9 大步）
+│   │   ├── site/                 # Flumi Plus 官方网站（gurt:// 与 https:// 双协议共用）
+│   │   │   ├── data.js           # 站点文案、下载信息、API 数据
+│   │   │   ├── gurt-site.js      # GURT HTML + 原子 CSS + Fengari Lua 页面
+│   │   │   ├── https-site.js     # 标准 HTTPS HTML 页面
+│   │   │   ├── handler.js        # 双协议共用路由、API、静态资源与证书加载
+│   │   │   ├── service.js        # LocalSiteService（回环 TLS 1.3 + 严格证书/SAN 校验）
+│   │   │   └── static/           # 官网 CSS/JS、Logo 与截图静态资源
 │   │   └── gurt/                 # GURT 协议核心（纯 Node，可独立测试）
 │   │       ├── client.js         # HANDSHAKE 101 -> TLS 1.3 (ALPN GURT/1.0)、连接池、代理隧道
 │   │       ├── server.js         # GURT 服务器（含 Windows EACCES/EADDRINUSE 端口回退）
@@ -393,12 +482,15 @@ Flumi Plus+/
 │       ├── index.html
 │       ├── chrome.css
 │       └── chrome.js
-├── tools/standalone-server.js     # 独立静态 GURT 服务器 CLI（npm run server）
+├── tools/
+│   ├── standalone-server.js       # 独立静态 GURT 服务器 CLI（npm run server）
+│   └── flumiplus-site-server.js   # 官网双协议独立服务器 CLI（npm run site，支持公网 Let's Encrypt 证书）
 ├── scripts/
 │   ├── run-smoke.js              # 跨平台一键 GUI 冒烟运行器（npm run smoke）
 │   └── repack-linux-tar.py       # Windows 上重打带正确 Unix 权限的 Linux tar.gz
 ├── test/
-│   ├── run-tests.js              # 后端单元测试入口（npm test）
+│   ├── run-tests.js              # 后端单元测试入口（npm test，20 项）
+│   ├── site.test.js              # 官网证书、GURT/HTTPS 双协议、TLS 1.3 安全与独立服务器测试
 │   └── lua-runtime.test.js       # Lua 运行时/Fengari 桥测试辅助
 ├── docs/screenshots/             # README 引用的精选界面截图
 └── .github/workflows/build.yml   # 三平台 CI 构建 + GUI 冒烟 + Tag 自动发布 Release

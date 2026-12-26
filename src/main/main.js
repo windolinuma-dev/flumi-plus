@@ -14,6 +14,8 @@ const { GurtDnsServer } = require('./gurt/dns-server');
 const { transpileGurtHtml } = require('./transpiler');
 const { renderInternalPage, renderGurtErrorPage, renderViewSourceHtml } = require('./internal-pages');
 const { createLocalDevServer } = require('./dev-site');
+const { LocalSiteService } = require('./site/service');
+const { isSiteHost: isFlumiplusSiteHost } = require('./site/data');
 
 app.setName('Flumi Plus');
 if (process.platform === 'win32') {
@@ -63,6 +65,7 @@ const state = {
   localDnsServer: null,
   localDnsPort: 0,
   localDevServer: null,
+  siteService: null,
   bypassHosts: new Set(),
   incognitoPartitions: new Set(),
   managedSessions: new Set(),
@@ -257,10 +260,65 @@ function setupSession(ses, isIncognito) {
   }
   try { ses.protocol.unhandle('gurt'); } catch {}
   try { ses.protocol.unhandle('flumi'); } catch {}
+  try { ses.protocol.unhandle('https'); } catch {}
   ses.protocol.handle('gurt', (request) => handleGurtRequest(request, isIncognito));
   ses.protocol.handle('flumi', (request) => handleFlumiRequest(request, isIncognito));
+  ses.protocol.handle('https', (request) => handleHttpsRequest(request));
   installDownloadHook(ses);
   applyProxyToSessionSingle(ses);
+}
+
+/**
+ * HTTPS bridge:
+ * - https://flumiplus.com (and *.flumiplus.com) is served by the built-in LocalSiteService
+ *   over a genuine loopback TLS 1.3 connection with strict X.509 + hostname verification.
+ * - All other https:// requests are passed straight through to Chromium's network stack.
+ */
+async function handleHttpsRequest(request) {
+  const u = safeJsonUrl(request.url);
+  if (u && u.protocol === 'https:' && isFlumiplusSiteHost(u.hostname)) {
+    if (!state.siteService || !state.siteService.running) {
+      try {
+        if (!state.siteService) state.siteService = new LocalSiteService({ certificateStore: state.certStore, preferredPort: 18443 });
+        await state.siteService.start();
+      } catch (e) {
+        return new Response('Flumi Plus 本地站点服务启动失败: ' + e.message, { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+    }
+    try {
+      const method = String(request.method || 'GET').toUpperCase();
+      let body;
+      if (method !== 'GET' && method !== 'HEAD') {
+        try { body = Buffer.from(await request.arrayBuffer()); } catch (_) { body = Buffer.alloc(0); }
+      }
+      const resp = await state.siteService.fetchViaHttps(u, {
+        method,
+        headers: request.headers,
+        body,
+        timeoutMs: 20000
+      });
+      const headers = Object.assign({}, resp.headers || {});
+      delete headers['content-length'];
+      delete headers['transfer-encoding'];
+      delete headers['connection'];
+      headers['access-control-allow-origin'] = '*';
+      const status = resp.statusCode >= 200 && resp.statusCode < 600 ? resp.statusCode : 200;
+      const opts = { status, headers };
+      if (status !== 204 && status !== 304) return new Response(resp.body, opts);
+      return new Response(null, opts);
+    } catch (err) {
+      const msg = (err && err.message) || String(err);
+      const html = '<!doctype html><html><head><meta charset="utf-8"><title>HTTPS 连接失败</title></head><body style="font-family:system-ui,sans-serif;padding:40px;background:#0f172a;color:#f8fafc"><h2 style="color:#f87171">无法通过 HTTPS 访问 flumiplus.com</h2><p>' + String(msg).replace(/</g, '&lt;') + '</p><p style="color:#94a3b8;font-size:13px">本页面由 Flumi Plus 本地 HTTPS 桥接返回，TLS 证书严格校验失败时会显示此提示。</p><p><a style="color:#38bdf8" href="gurt://flumiplus.com/">改用 gurt://flumiplus.com 访问</a></p></body></html>';
+      return new Response(html, { status: 502, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+  }
+
+  const { net: electronNet } = require('electron');
+  try {
+    return await electronNet.fetch(request, { bypassCustomProtocolHandlers: true });
+  } catch (err) {
+    throw err;
+  }
 }
 
 async function applyProxyToSessionSingle(ses) {
@@ -1133,7 +1191,19 @@ function registerIpcHandlers() {
       return { type: 'internal', title: 'Flumi Plus 内部页面', description: '此页面由浏览器本地生成，不传输外部数据。' };
     }
     if (u.protocol === 'https:') {
-      return { type: 'https', title: '连接是安全的', description: '您与此网站之间的连接使用 HTTPS 加密保护。' };
+      const siteTls = state.siteService ? state.siteService.getTlsInfo(u.origin) : null;
+      if (siteTls) {
+        return {
+          type: 'https',
+          secure: true,
+          verified: true,
+          title: '连接是安全的',
+          description: '您与此网站之间的连接使用 HTTPS（TLS 1.3 加密）保护，证书域名与信任链校验已通过。',
+          origin: u.origin,
+          tls: siteTls
+        };
+      }
+      return { type: 'https', secure: true, title: '连接是安全的', description: '您与此网站之间的连接使用 HTTPS 加密保护。' };
     }
     if (u.protocol === 'http:') {
       return { type: 'http', secure: false, title: '连接不安全', description: '您与此网站之间的连接未加密（HTTP）。' };
@@ -1190,6 +1260,21 @@ function registerIpcHandlers() {
       const url = String(p.url || '');
       const u = safeJsonUrl(url);
       let resp;
+      if (u && u.protocol === 'https:' && isFlumiplusSiteHost(u.hostname)) {
+        if (!state.siteService) state.siteService = new LocalSiteService({ certificateStore: state.certStore, preferredPort: 18443 });
+        if (!state.siteService.running) await state.siteService.start();
+        const r = await state.siteService.fetchViaHttps(u, { method: p.method || 'GET', headers: p.headers || {}, body: p.body });
+        const text = r.body.toString('utf8');
+        return {
+          ok: r.statusCode >= 200 && r.statusCode < 300,
+          status: r.statusCode,
+          statusText: r.statusMessage || '',
+          headers: r.headers || {},
+          body: text,
+          bodyText: text,
+          bodyBase64: r.body.toString('base64')
+        };
+      }
       if (u && (u.protocol === 'http:' || u.protocol === 'https:')) {
         // Fetch http(s) resources for GURT pages via Chromium's network stack (respects session proxy)
         const { net: electronNet } = require('electron');
@@ -1304,7 +1389,7 @@ function registerIpcHandlers() {
 
 app.on('second-instance', (_e, argv) => {
   const win = Array.from(state.windows)[0] || BrowserWindow.getAllWindows()[0];
-  const urlArg = (argv || []).find(a => /^gurt:\/\//i.test(a));
+  const urlArg = (argv || []).find(a => /^(gurt|https?):\/\//i.test(a));
   if (win) {
     if (win.isMinimized()) win.restore();
     win.focus();
@@ -1337,11 +1422,17 @@ app.whenReady().then(async () => {
     certificateStore: state.certStore,
     dnsServer: DEFAULT_DNS_SERVER,
     timeoutMs: 6000,
-    getOverrides: () => state.store.getUserDnsRecords(),
+    getOverrides: () => {
+      const base = {};
+      for (const d of BUILTIN_LOCAL_DOMAINS) base[d] = '127.0.0.1';
+      return Object.assign(base, state.store.getUserDnsRecords());
+    },
     getProxy: (url) => getGurtProxy(url)
   });
 
   await startLocalDevServerIfNeeded();
+  state.siteService = new LocalSiteService({ certificateStore: state.certStore, preferredPort: 18443 });
+  try { await state.siteService.start(18443); } catch (e) { console.error('Failed to start local site HTTPS service:', e.message); }
   await startLocalDnsIfNeeded();
   state.dnsResolver.setDnsServer(effectiveDnsServer());
 
@@ -1366,7 +1457,7 @@ app.whenReady().then(async () => {
     if (type === 'settings' && data) applyNativeTheme(data.theme);
   });
 
-  const argvUrl = process.argv.find(a => /^gurt:\/\//i.test(a));
+  const argvUrl = process.argv.find(a => /^(gurt|https?):\/\//i.test(a));
   const s = state.store.getSettings();
   const initialUrl = argvUrl || (process.env.FLUMI_SMOKE === '1' ? 'flumi://newtab' : (s.startupBehavior === 'url' && s.startupUrl ? s.startupUrl : 'flumi://newtab'));
   const win = createWindow({ url: initialUrl });
@@ -1395,6 +1486,7 @@ app.on('before-quit', () => {
   try { state.gurtClient && state.gurtClient.closeAll(); } catch {}
   try { state.dnsResolver && state.dnsResolver.closeAll(); } catch {}
   try { state.localDevServer && state.localDevServer.stop(); } catch {}
+  try { state.siteService && state.siteService.close(); } catch {}
   try { state.localDnsServer && state.localDnsServer.close(); } catch {}
 });
 

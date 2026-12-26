@@ -9,8 +9,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const tls = require('tls');
 const { GurtServer } = require('./gurt/server');
+const { GURT_ALPN } = require('./gurt/client');
 const { escapeHtml, escapeAttr } = require('./transpiler');
+const { createGurtSiteMiddleware, loadSiteCredentials } = require('./site/handler');
+const { isSiteHost } = require('./site/data');
 
 function assetPath(...parts) {
   return path.resolve(__dirname, '..', '..', 'assets', ...parts);
@@ -599,7 +603,24 @@ function createLocalDevServer(options = {}) {
   const getDnsInfo = options.getDnsInfo || (() => ({}));
 
   const creds = certificateStore.loadDevServerCredentials();
-  const server = new GurtServer({ key: creds.key, cert: creds.cert, allowFallbackPort: true });
+  // SNI-based certificate selection: flumiplus.com gets its dedicated cert (SAN flumiplus.com, *.flumiplus.com),
+  // while *.web / localhost keep the existing local dev certificate.
+  const defaultSecureCtx = tls.createSecureContext({ key: creds.key, cert: creds.cert, minVersion: 'TLSv1.3', maxVersion: 'TLSv1.3', ALPNProtocols: [GURT_ALPN] });
+  let siteSecureCtx = defaultSecureCtx;
+  try {
+    const siteCreds = loadSiteCredentials();
+    siteSecureCtx = tls.createSecureContext({ key: siteCreds.key, cert: siteCreds.cert, minVersion: 'TLSv1.3', maxVersion: 'TLSv1.3', ALPNProtocols: [GURT_ALPN] });
+  } catch (_) {}
+  const server = new GurtServer({
+    key: creds.key, cert: creds.cert, allowFallbackPort: true,
+    SNICallback: (servername, cb) => {
+      const sn = String(servername || '').toLowerCase();
+      if (isSiteHost(sn)) cb(null, siteSecureCtx);
+      else cb(null, defaultSecureCtx);
+    }
+  });
+  // Route official website hosts before any demo virtual-host routes
+  server.use(createGurtSiteMiddleware());
   let running = false;
 
   const readAsset = (name) => {
@@ -743,7 +764,9 @@ function createLocalDevServer(options = {}) {
     get running() { return running; },
     async start(preferredPort = 4878) {
       if (running) return { port: server.port, host: server.host };
-      const r = await server.listen(Number(preferredPort) || 4878, '127.0.0.1', { allowFallbackPort: true });
+      const p = preferredPort === undefined || preferredPort === null ? 4878 : Number(preferredPort);
+      const usePort = Number.isFinite(p) && p >= 0 ? p : 4878;
+      const r = await server.listen(usePort, '127.0.0.1', { allowFallbackPort: usePort !== 0 });
       running = true;
       return r;
     },

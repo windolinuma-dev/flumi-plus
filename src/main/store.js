@@ -33,6 +33,8 @@ function uid() {
 }
 
 const DEFAULT_BOOKMARKS = [
+  { id: 'bm-flumiplus', title: 'Flumi Plus 官网 (GURT)', url: 'gurt://flumiplus.com', folder: 'Flumi Plus', dateAdded: Date.now() },
+  { id: 'bm-flumiplus-https', title: 'Flumi Plus 官网 (HTTPS)', url: 'https://flumiplus.com', folder: 'Flumi Plus', dateAdded: Date.now() },
   { id: 'bm-ringle', title: 'Ringle 搜索 (GURT)', url: 'gurt://search.web', folder: 'GURT', dateAdded: Date.now() },
   { id: 'bm-lua', title: 'Lua 实验室', url: 'gurt://lua.web', folder: 'GURT', dateAdded: Date.now() },
   { id: 'bm-guide', title: 'GURT 开发指南', url: 'gurt://gurted.web', folder: 'GURT', dateAdded: Date.now() },
@@ -41,7 +43,7 @@ const DEFAULT_BOOKMARKS = [
   { id: 'bm-local-dns', title: 'DNS 服务状态 (GURT)', url: 'gurt://dns.web', folder: '', dateAdded: Date.now() }
 ];
 
-const BUILTIN_LOCAL_DOMAINS = ['search.web', 'lua.web', 'demo.web', 'gurted.web', 'api.web', 'dns.web', 'ringle.web', 'test.web'];
+const BUILTIN_LOCAL_DOMAINS = ['search.web', 'lua.web', 'demo.web', 'gurted.web', 'api.web', 'dns.web', 'ringle.web', 'test.web', 'flumiplus.com', 'www.flumiplus.com'];
 
 class Store {
   constructor(userDataDir, options = {}) {
@@ -105,6 +107,8 @@ class Store {
   _seedSearchIndex() {
     const now = Date.now();
     const seed = [
+      { url: 'gurt://flumiplus.com', title: 'Flumi Plus 官方网站 — GURT 协议浏览器', snippet: 'Flumi Plus 官方主页，支持 gurt://flumiplus.com 与 https://flumiplus.com 双协议访问，提供 Windows、macOS、Linux 安装包下载。' },
+      { url: 'https://flumiplus.com', title: 'Flumi Plus 官方网站 (HTTPS)', snippet: 'Flumi Plus 官网标准 HTTPS 版本，介绍 GURT 协议、Lua 5.3、原子 CSS 与 Chrome 风格界面。' },
       { url: 'gurt://search.web', title: 'Ringle — GURT 搜索引擎', snippet: '搜索 GURT 加密网络中的网站、文档与页面。支持实时索引浏览过的 GURT 页面。' },
       { url: 'gurt://lua.web', title: 'Lua 实验室 — GURT Lua 与原子 CSS 演示', snippet: '体验 gurt.select、gurt.create、事件监听、fetch 协程、Canvas 绘图、Tween 动画、Crumbs 持久化与表单提交。' },
       { url: 'gurted://placeholder', title: '', snippet: '' },

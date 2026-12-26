@@ -27,3 +27,4 @@ Thumbs.db
 !assets/dev-certs/dev-ca.crt
 *.key
 !assets/dev-certs/dev-server.key
+!assets/dev-certs/flumiplus-server.key
