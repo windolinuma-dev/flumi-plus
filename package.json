@@ -1,0 +1,147 @@
+{
+  "name": "flumi-plus",
+  "productName": "Flumi Plus",
+  "version": "1.0.0",
+  "description": "Flumi GURT:// wayfinder (browser) with Chrome UI, built on Chromium/Electron for Windows, macOS and Linux",
+  "main": "src/main/main.js",
+  "author": {
+    "name": "Flumi Plus Contributors",
+    "email": "maintainer@flumi-plus.org"
+  },
+  "homepage": "https://github.com/outpoot/gurted",
+  "license": "AGPL-3.0",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "test": "node test/run-tests.js",
+    "smoke": "node scripts/run-smoke.js",
+    "server": "node tools/standalone-server.js",
+    "build:dir": "electron-builder --dir",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac --x64 --arm64",
+    "dist:linux": "electron-builder --linux --x64",
+    "dist:linux:tar": "electron-builder --linux tar.gz --x64",
+    "dist:all": "electron-builder -mwl",
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "dependencies": {
+    "fengari": "0.1.4",
+    "node-html-parser": "6.1.13"
+  },
+  "devDependencies": {
+    "electron": "37.3.1",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.gurted.flumiplus",
+    "productName": "Flumi Plus",
+    "artifactName": "Flumi-Plus-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "build/icon.png",
+      "!assets/dev-certs/dev-ca.key",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/preload/**",
+      "src/main/css-utils.js",
+      "node_modules/fengari/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Flumi Plus"
+    },
+    "portable": {
+      "artifactName": "Flumi-Plus-${version}-win-${arch}-portable.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "linux": {
+      "category": "Network;WebBrowser;",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "executableName": "flumi-plus",
+      "synopsis": "GURT:// wayfinder with Chrome UI",
+      "description": "Flumi Plus is a cross-platform gurt:// browser built on Chromium with a Chrome interface."
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ],
+      "maintainer": "Flumi Plus Contributors <maintainer@flumi-plus.org>"
+    }
+  }
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: gurt: flumi:; img-src 'self' file: data: blob: gurt: flumi: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; child-src *; frame-src *;">
+<title>Flumi Plus</title>
+<link rel="icon" href="../../build/icon.png">
+<link rel="stylesheet" href="chrome.css">
+</head>
+<body>
+<div id="app" class="app">
+  <!-- Tab Strip -->
+  <div id="tabstrip" class="tabstrip">
+    <div id="tabstrip-content" class="tabstrip-content">
+      <div id="tabs-container" class="tabs-container" role="tablist"></div>
+      <button id="new-tab-btn" class="new-tab-btn" title="新建标签页 (Ctrl+T)" aria-label="新建标签页">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div id="window-controls" class="window-controls">
+      <button id="win-min" class="win-btn" title="最小化" aria-label="最小化">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+      <button id="win-max" class="win-btn" title="最大化" aria-label="最大化">
+        <svg id="max-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="0.5" y="0.5" width="9" height="9"/></svg>
+      </button>
+      <button id="win-close" class="win-btn win-close" title="关闭" aria-label="关闭">
+        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div id="toolbar" class="toolbar">
+    <div class="nav-buttons">
+      <button id="btn-back" class="tool-btn" title="返回 (Alt+Left)" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      </button>
+      <button id="btn-forward" class="tool-btn" title="前进 (Alt+Right)" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button id="btn-reload" class="tool-btn" title="重新加载 (Ctrl+R)">
+        <svg id="reload-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.34 5.66M20 4v7h-7"/></svg>
+        <svg id="stop-icon" width="18" height="18" viewBox="0 0 24 24" style="display:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div id="omnibox-wrap" class="omnibox-wrap">
+      <button id="security-btn" class="omni-icon-btn" title="查看网站信息">
+        <svg id="sec-icon-lock" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <svg id="sec-icon-info" width="15" height="15" viewBox="0 0 24 24" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <svg id="sec-icon-warn" width="15" height="15" viewBox="0 0 24 24" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </button>
+      <input id="omnibox" class="omnibox" type="text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在 GURT 网络中搜索，或输入网址" aria-label="地址栏">
+      <button id="star-btn" class="omni-icon-btn star-btn" title="为此页添加书签 (Ctrl+D)">
+        <svg id="star-outline" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.65 5.37 5.92.86-4.29 4.18 1.01 5.9L12 17l-5.29 2.81 1.01-5.9-4.29-4.18 5.92-.86L12 3.5z"/></svg>
+        <svg id="star-filled" width="17" height="17" viewBox="0 0 24 24" style="display:none" fill="#1a73e8" stroke="#1a73e8" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.65 5.37 5.92.86-4.29 4.18 1.01 5.9L12 17l-5.29 2.81 1.01-5.9-4.29-4.18 5.92-.86L12 3.5z"/></svg>
+      </button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="dns-indicator-btn" class="tool-btn dns-btn" title="GURT DNS 状态" style="position:relative">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></svg>
+        <span id="dns-dot" class="dns-dot"></span>
+      </button>
+      <button id="downloads-btn" class="tool-btn downloads-btn" title="下载内容 (Ctrl+J)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"/></svg>
+        <span id="dl-badge" class="dl-badge" style="display:none"></span>
+      </button>
+      <button id="puzzle-btn" class="tool-btn" title="开发者工具与工具">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 4h-4v3.5a2 2 0 11-4 0V4H3v5h3.5a2 2 0 110 4H3v5h4v-3.5a2 2 0 114 0V18h4v-3.5a2 2 0 114 0V18h2v-5h-3.5a2 2 0 110-4H21V4h-3.5a2 2 0 11-3.5 0V4z" transform="scale(0.92) translate(1,-0.5)"/></svg>
+      </button>
+      <button id="menu-btn" class="tool-btn" title="自定义及控制 Flumi Plus" aria-label="主菜单">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/></svg>
+      </button>
+    </div>
+
+    <!-- Omnibox dropdown -->
+    <div id="omni-dropdown" class="omni-dropdown" style="display:none"></div>
+
+    <!-- Security bubble -->
+    <div id="security-bubble" class="bubble security-bubble" style="display:none"></div>
+
+    <!-- Star bookmark bubble -->
+    <div id="star-bubble" class="bubble star-bubble" style="display:none"></div>
+
+    <!-- Downloads bubble -->
+    <div id="downloads-bubble" class="bubble downloads-bubble" style="display:none"></div>
+  </div>
+
+  <!-- Bookmarks Bar -->
+  <div id="bookmarks-bar" class="bookmarks-bar"></div>
+
+  <!-- Workspace -->
+  <div id="workspace" class="workspace">
+    <div id="webview-area" class="webview-area"></div>
+
+    <!-- Find Bar -->
+    <div id="find-bar" class="find-bar" style="display:none">
+      <input id="find-input" type="text" placeholder="在网页中查找…" aria-label="在网页中查找">
+      <span id="find-count" class="find-count"></span>
+      <button id="find-prev" class="find-btn" title="上一个 (Shift+Enter)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
+      </button>
+      <button id="find-next" class="find-btn" title="下一个 (Enter)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button id="find-close" class="find-btn" title="关闭 (Esc)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- Zoom toast -->
+    <div id="zoom-bubble" class="zoom-bubble" style="display:none">
+      <button class="zoom-btn" data-zoom="-">−</button>
+      <span id="zoom-text">100%</span>
+      <button class="zoom-btn" data-zoom="+">+</button>
+    </div>
+
+    <!-- Flumi DevTools Drawer -->
+    <div id="devtools-drawer" class="devtools-drawer" style="display:none">
+      <div id="dt-resizer" class="dt-resizer"></div>
+      <div class="dt-header">
+        <div class="dt-tabs">
+          <button class="dt-tab active" data-dt-tab="console">Console <span id="dt-err-badge" class="dt-err-badge" style="display:none"></span></button>
+          <button class="dt-tab" data-dt-tab="network">Network</button>
+          <button class="dt-tab" data-dt-tab="security">Security</button>
+        </div>
+        <div class="dt-header-right">
+          <input id="dt-filter" class="dt-filter" type="text" placeholder="过滤…" style="display:none">
+          <button id="dt-clear-btn" class="dt-icon-btn" title="清空日志 (Ctrl+L 不拦截输入框)">🚫</button>
+          <button id="dt-native-btn" class="dt-text-btn" title="打开 Chromium 原生 DevTools (Ctrl+Shift+I)">打开 Chromium DevTools</button>
+          <button id="dt-close-btn" class="dt-icon-btn" title="关闭 DevTools (F12)">✕</button>
+        </div>
+      </div>
+      <div class="dt-body">
+        <div id="dt-console" class="dt-panel active">
+          <div id="dt-console-output" class="dt-console-output"></div>
+          <div class="dt-repl-row">
+            <span class="dt-prompt">&gt;</span>
+            <input id="dt-repl-input" class="dt-repl-input" type="text" spellcheck="false" placeholder="输入 Lua 代码后按 Enter 执行（例如：gurt.select('h1').text）" autocomplete="off">
+          </div>
+        </div>
+        <div id="dt-network" class="dt-panel dt-network-panel">
+          <div class="dt-net-table-wrap">
+            <table class="dt-net-table">
+              <thead><tr><th style="width:34%">名称 / URL</th><th style="width:7%">方法</th><th style="width:8%">状态</th><th style="width:10%">类型</th><th style="width:12%">协议</th><th style="width:9%">大小</th><th style="width:9%">耗时</th></tr></thead>
+              <tbody id="dt-net-body"></tbody>
+            </table>
+          </div>
+          <div id="dt-net-detail" class="dt-net-detail"><div class="dt-empty">点击左侧请求查看标头、TLS 证书与响应预览</div></div>
+        </div>
+        <div id="dt-security" class="dt-panel dt-security-panel">
+          <div id="dt-security-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic dropdown menu -->
+  <div id="context-menu" class="context-menu" style="display:none"></div>
+  <!-- Submenu -->
+  <div id="sub-menu" class="context-menu sub-menu" style="display:none"></div>
+</div>
+<script src="chrome.js"></script>
+</body>
+</html>

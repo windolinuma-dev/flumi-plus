@@ -1,0 +1,29 @@
+node_modules/
+release/
+*.log
+
+# Test artifacts & temporary directories
+test/.tmp-*/
+test/.tmp-*
+test/screenshots/
+test/screenshots-*/
+test/smoke-result.json
+test/smoke-packaged-result.json
+test/*.log
+test/_*.js
+test/_*.cjs
+
+# Build / editor / OS artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.ref/
+
+# Local secrets — never commit credentials or tokens
+.env
+.env.*
+*.pem
+!assets/dev-certs/dev-ca.crt
+*.key
+!assets/dev-certs/dev-server.key
