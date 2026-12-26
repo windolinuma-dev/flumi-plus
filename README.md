@@ -10,7 +10,7 @@ Flumi Plus 是一款基于 **Electron 37 (Chromium 138)** 的桌面浏览器，�
 
 仓库地址：https://github.com/windolinuma-dev/flumi-plus （Public 公开仓库，无需登录即可下载）
 
-最新 Release 页面：**https://github.com/windolinuma-dev/flumi-plus/releases/latest**（`v1.0.1` 固定链接：https://github.com/windolinuma-dev/flumi-plus/releases/tag/v1.0.1 ）
+最新 Release 页面：https://github.com/windolinuma-dev/flumi-plus/releases/latest   固定链接：https://github.com/windolinuma-dev/flumi-plus/releases/tag/v1.0.1 ）
 
 `v1.0.1` 起云端安装包已内置 `gurt://flumiplus.com` 与 `https://flumiplus.com` 双协议官方网站。所有安装包均由 **GitHub Actions 在 Windows / macOS / Linux 原生 Runner 上构建**，构建前须先通过三平台 20/20 单元测试，并附带 Windows 真实 GUI 冒烟测试（9/9 通过）。（早期 `v1.0.0` 安装包不含官网功能。）
 
