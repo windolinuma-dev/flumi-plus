@@ -6,6 +6,31 @@ Flumi Plus 是一款基于 **Electron 37 (Chromium 138)** 的桌面浏览器，�
 
 ---
 
+## 立即下载（Windows / macOS / Linux 官方构建）
+
+仓库地址：**https://github.com/windolinuma-dev/flumi-plus**（Private 私有仓库，需已登录且有权限的 GitHub 账号下载）
+
+Release 页面：**https://github.com/windolinuma-dev/flumi-plus/releases/tag/v1.0.0**
+
+`v1.0.0` 全部由 **GitHub Actions 在 Windows / macOS / Linux 原生 Runner 上构建**，发布前已通过三平台单元测试与 Windows 真实 GUI 冒烟测试（7/7 通过）。
+
+| 平台 | 安装包 / 压缩包（点击直接下载） | 大小 | 说明 |
+| --- | --- | --- | --- |
+| **Windows x64** | [Flumi-Plus-1.0.0-win-x64.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-win-x64.exe) | 83.64 MiB | NSIS 安装程序（推荐，可选安装目录、自动建快捷方式） |
+| **Windows x64** | [Flumi-Plus-1.0.0-win-x64-portable.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-win-x64-portable.exe) | 83.44 MiB | 便携版，双击即运行，不写注册表 |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.0-mac-arm64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-arm64.dmg) | 104.52 MiB | DMG 镜像（拖入 Applications） |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.0-mac-arm64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-arm64.zip) | 100.96 MiB | ZIP 压缩包 |
+| **macOS Intel** | [Flumi-Plus-1.0.0-mac-x64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-x64.dmg) | 109.33 MiB | DMG 镜像（Intel 芯片 Mac） |
+| **macOS Intel** | [Flumi-Plus-1.0.0-mac-x64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-mac-x64.zip) | 105.79 MiB | ZIP 压缩包 |
+| **Linux x64** | [Flumi-Plus-1.0.0-linux-x86_64.AppImage](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-x86_64.AppImage) | 111.62 MiB | AppImage（`chmod +x` 后直接运行） |
+| **Linux Debian / Ubuntu** | [Flumi-Plus-1.0.0-linux-amd64.deb](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-amd64.deb) | 77.04 MiB | Debian 包（`sudo dpkg -i` 或 `apt install ./...`） |
+| **Linux x64** | [Flumi-Plus-1.0.0-linux-x64.tar.gz](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.0/Flumi-Plus-1.0.0-linux-x64.tar.gz) | 105.72 MiB | 免安装 tar.gz（保留 Unix 可执行权限） |
+
+> **macOS 首次打开提示**：安装包未做 Apple 开发者签名/公证，首次请 **右键 → 打开**，或执行：
+> `xattr -dr com.apple.quarantine "/Applications/Flumi Plus.app"`
+
+---
+
 ## 界面预览
 
 | Chrome 外壳 · 深色新标签页 | Chrome 外壳 · 浅色经典新标签页 |
