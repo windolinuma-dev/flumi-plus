@@ -14,17 +14,17 @@ Flumi Plus 是一款基于 **Electron 37 (Chromium 138)** 的桌面浏览器，�
 
 `v1.0.1` 起云端安装包已内置 `gurt://flumiplus.com` 与 `https://flumiplus.com` 双协议官方网站。所有安装包均由 **GitHub Actions 在 Windows / macOS / Linux 原生 Runner 上构建**，构建前须先通过三平台 20/20 单元测试，并附带 Windows 真实 GUI 冒烟测试（9/9 通过）。（早期 `v1.0.0` 安装包不含官网功能。）
 
-| 平台 | 安装包 / 压缩包（点击直接下载） | 大小（约） | 说明 |
+| 平台 | 安装包 / 压缩包（点击直接下载） | 大小 | 说明 |
 | --- | --- | --- | --- |
-| **Windows x64** | [Flumi-Plus-1.0.1-win-x64.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64.exe) | ~86 MiB | NSIS 安装程序（推荐，可选安装目录、自动建快捷方式） |
-| **Windows x64** | [Flumi-Plus-1.0.1-win-x64-portable.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64-portable.exe) | ~86 MiB | 便携版，双击即运行，不写注册表 |
-| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.dmg) | ~105 MiB | DMG 镜像（拖入 Applications） |
-| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.zip) | ~101 MiB | ZIP 压缩包 |
-| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.dmg) | ~109 MiB | DMG 镜像（Intel 芯片 Mac） |
-| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.zip) | ~106 MiB | ZIP 压缩包 |
-| **Linux x64** | [Flumi-Plus-1.0.1-linux-x86_64.AppImage](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x86_64.AppImage) | ~112 MiB | AppImage（`chmod +x` 后直接运行） |
-| **Linux Debian / Ubuntu** | [Flumi-Plus-1.0.1-linux-amd64.deb](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-amd64.deb) | ~77 MiB | Debian 包（`sudo dpkg -i` 或 `apt install ./...`） |
-| **Linux x64** | [Flumi-Plus-1.0.1-linux-x64.tar.gz](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x64.tar.gz) | ~106 MiB | 免安装 tar.gz（保留 Unix 可执行权限） |
+| **Windows x64** | [Flumi-Plus-1.0.1-win-x64.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64.exe) | 86.09 MiB | NSIS 安装程序（推荐，可选安装目录、自动建快捷方式） |
+| **Windows x64** | [Flumi-Plus-1.0.1-win-x64-portable.exe](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-win-x64-portable.exe) | 85.88 MiB | 便携版，双击即运行，不写注册表 |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.dmg) | 106.72 MiB | DMG 镜像（拖入 Applications） |
+| **macOS Apple Silicon (M1/M2/M3/M4)** | [Flumi-Plus-1.0.1-mac-arm64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-arm64.zip) | 103.15 MiB | ZIP 压缩包 |
+| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.dmg](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.dmg) | 111.53 MiB | DMG 镜像（Intel 芯片 Mac） |
+| **macOS Intel** | [Flumi-Plus-1.0.1-mac-x64.zip](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-mac-x64.zip) | 107.98 MiB | ZIP 压缩包 |
+| **Linux x64** | [Flumi-Plus-1.0.1-linux-x86_64.AppImage](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x86_64.AppImage) | 113.83 MiB | AppImage（`chmod +x` 后直接运行） |
+| **Linux Debian / Ubuntu** | [Flumi-Plus-1.0.1-linux-amd64.deb](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-amd64.deb) | 78.84 MiB | Debian 包（`sudo dpkg -i` 或 `apt install ./...`） |
+| **Linux x64** | [Flumi-Plus-1.0.1-linux-x64.tar.gz](https://github.com/windolinuma-dev/flumi-plus/releases/download/v1.0.1/Flumi-Plus-1.0.1-linux-x64.tar.gz) | 107.91 MiB | 免安装 tar.gz（保留 Unix 可执行权限） |
 
 > **macOS 首次打开提示**：安装包未做 Apple 开发者签名/公证，首次请 **右键 → 打开**，或执行：
 > `xattr -dr com.apple.quarantine "/Applications/Flumi Plus.app"`

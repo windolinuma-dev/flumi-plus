@@ -25,63 +25,63 @@ const RELEASE_ASSETS = [
   {
     id: 'win-nsis', os: 'windows', osLabel: 'Windows', arch: 'x64', recommended: true,
     name: 'NSIS 安装版（推荐）', file: `Flumi-Plus-${SITE_VERSION}-win-x64.exe`,
-    size: '~86 MiB', format: 'exe',
+    size: '86.09 MiB', format: 'exe',
     desc: '标准安装向导，可自定义安装目录，自动创建桌面与开始菜单快捷方式。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-win-x64.exe`
   },
   {
     id: 'win-portable', os: 'windows', osLabel: 'Windows', arch: 'x64',
     name: '便携版 Portable', file: `Flumi-Plus-${SITE_VERSION}-win-x64-portable.exe`,
-    size: '~86 MiB', format: 'exe',
+    size: '85.88 MiB', format: 'exe',
     desc: '免安装单文件，双击即运行，不写注册表，适合放在 U 盘随身携带。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-win-x64-portable.exe`
   },
   {
     id: 'mac-arm-dmg', os: 'mac', osLabel: 'macOS', arch: 'arm64', recommended: true,
     name: 'Apple 芯片 DMG（M 系列）', file: `Flumi-Plus-${SITE_VERSION}-mac-arm64.dmg`,
-    size: '~105 MiB', format: 'dmg',
+    size: '106.72 MiB', format: 'dmg',
     desc: '适用于 M1 / M2 / M3 / M4 等 Apple Silicon 芯片 Mac，拖入“应用程序”即可。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-mac-arm64.dmg`
   },
   {
     id: 'mac-arm-zip', os: 'mac', osLabel: 'macOS', arch: 'arm64',
     name: 'Apple 芯片 ZIP', file: `Flumi-Plus-${SITE_VERSION}-mac-arm64.zip`,
-    size: '~101 MiB', format: 'zip',
+    size: '103.15 MiB', format: 'zip',
     desc: 'Apple Silicon 免镜像压缩包，解压后得到 Flumi Plus.app。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-mac-arm64.zip`
   },
   {
     id: 'mac-x64-dmg', os: 'mac', osLabel: 'macOS', arch: 'x64',
     name: 'Intel DMG（x64）', file: `Flumi-Plus-${SITE_VERSION}-mac-x64.dmg`,
-    size: '~109 MiB', format: 'dmg',
+    size: '111.53 MiB', format: 'dmg',
     desc: '适用于 Intel 处理器 Mac 的磁盘镜像。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-mac-x64.dmg`
   },
   {
     id: 'mac-x64-zip', os: 'mac', osLabel: 'macOS', arch: 'x64',
     name: 'Intel ZIP（x64）', file: `Flumi-Plus-${SITE_VERSION}-mac-x64.zip`,
-    size: '~106 MiB', format: 'zip',
+    size: '107.98 MiB', format: 'zip',
     desc: 'Intel Mac 适用的 ZIP 压缩包。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-mac-x64.zip`
   },
   {
     id: 'linux-appimage', os: 'linux', osLabel: 'Linux', arch: 'x64', recommended: true,
     name: 'AppImage（通用免安装）', file: `Flumi-Plus-${SITE_VERSION}-linux-x86_64.AppImage`,
-    size: '~112 MiB', format: 'AppImage',
+    size: '113.83 MiB', format: 'AppImage',
     desc: 'chmod +x 后直接运行，不依赖发行版包管理器。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-linux-x86_64.AppImage`
   },
   {
     id: 'linux-deb', os: 'linux', osLabel: 'Linux', arch: 'x64',
     name: 'Debian / Ubuntu (.deb)', file: `Flumi-Plus-${SITE_VERSION}-linux-amd64.deb`,
-    size: '~77 MiB', format: 'deb',
+    size: '78.84 MiB', format: 'deb',
     desc: '适用于 Debian、Ubuntu 及其衍生发行版，自动处理系统依赖。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-linux-amd64.deb`
   },
   {
     id: 'linux-tar', os: 'linux', osLabel: 'Linux', arch: 'x64',
     name: 'tar.gz 压缩包', file: `Flumi-Plus-${SITE_VERSION}-linux-x64.tar.gz`,
-    size: '~106 MiB', format: 'tar.gz',
+    size: '107.91 MiB', format: 'tar.gz',
     desc: '已保留 Unix 0755 / chrome-sandbox 4755 权限的便携归档。',
     url: `${RELEASE_DL_BASE}/Flumi-Plus-${SITE_VERSION}-linux-x64.tar.gz`
   }
